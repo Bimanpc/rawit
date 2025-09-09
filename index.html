@@ -1,0 +1,54 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>RAW file opener (camera RAW)</title>
+  <style>
+    body { font-family: sans-serif; margin: 1rem; }
+    canvas { max-width: 100%; border: 1px solid #ccc; }
+  </style>
+</head>
+<body>
+  <h1>Open camera RAW file</h1>
+  <input id="file" type="file" accept=".cr2,.nef,.arw,.dng,.raf,.orf,.rw2" />
+  <canvas id="cv"></canvas>
+  <div id="msg"></div>
+
+  <script>
+    // Placeholder: you must wire a real decoder (WASM/JS) that provides decodeToRGBA.
+    // Example shape:
+    // const decoder = await RawDecoderWASM.init();
+    // const { width, height, data /* Uint8Array RGBA */ } = decoder.decodeToRGBA(arrayBuffer);
+
+    async function decodeRawToRGBA(arrayBuffer) {
+      // TODO: integrate your RAW decoder here and return { width, height, data }
+      throw new Error("RAW decoder not integrated. Add a WASM-based RAW decoder.");
+    }
+
+    const fileInput = document.getElementById('file');
+    const canvas = document.getElementById('cv');
+    const msg = document.getElementById('msg');
+
+    fileInput.addEventListener('change', async () => {
+      msg.textContent = '';
+      const file = fileInput.files?.[0];
+      if (!file) return;
+
+      try {
+        const arrayBuffer = await file.arrayBuffer();
+        const { width, height, data } = await decodeRawToRGBA(arrayBuffer);
+
+        canvas.width = width;
+        canvas.height = height;
+
+        const ctx = canvas.getContext('2d');
+        const imageData = new ImageData(new Uint8ClampedArray(data), width, height);
+        ctx.putImageData(imageData, 0, 0);
+      } catch (err) {
+        console.error(err);
+        msg.textContent = 'Failed to decode RAW. Ensure a RAW decoder (WASM) is integrated.';
+      }
+    });
+  </script>
+</body>
+</html>
